@@ -1,3 +1,6 @@
+// 프론트 -> 서버 요청 계약
+// 무엇을?
+
 export interface ProductData {
   name: string;
   price: number;

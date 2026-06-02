@@ -1,3 +1,6 @@
+// 서버 <-> 프론트 간의 계약
+// 어디로 어떻게?
+
 import { Product, type ProductData } from "./domain";
 
 export interface ProductRespnose extends ProductData {
