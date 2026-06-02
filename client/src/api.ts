@@ -1,26 +1,29 @@
-export interface Product {
+import { Product, type ProductData } from "./domain";
+
+export interface ProductRespnose extends ProductData {
   id: number;
-  name: string;
-  price: number;
 }
 
 export interface ProductApi {
-  fetchProducts(): Promise<Product[]>;
-  addProduct(product: Omit<Product, "id">): Promise<Product>;
+  fetchProducts(): Promise<ProductRespnose[]>;
+  addProduct(product: ProductData): Promise<ProductRespnose>;
   deleteProduct(id: number): Promise<void>;
 }
 
 export class FetchProductApi implements ProductApi {
-  async fetchProducts(): Promise<Product[]> {
+  async fetchProducts(): Promise<ProductRespnose[]> {
     const res = await fetch("/products");
     return res.json();
   }
 
-  async addProduct(product: Omit<Product, "id">): Promise<Product> {
+  async addProduct(data: ProductData): Promise<ProductRespnose> {
+    // 도메인 객체를 통한 검증
+    const product = Product.create(data);
+
     const res = await fetch("/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(product),
+      body: JSON.stringify(product.toJSON()),
     });
     return res.json();
   }

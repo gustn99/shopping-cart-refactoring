@@ -1,13 +1,13 @@
 // src/ProductPage.tsx  — 모든 게 여기 있다
 import { useState, useEffect } from "react";
-import type { Product, ProductApi } from "./api";
+import type { ProductApi, ProductRespnose } from "./api";
 
 interface ProductSectionProps {
   api: ProductApi;
 }
 
 export default function ProductSection({ api }: ProductSectionProps) {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ProductRespnose[]>([]);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
@@ -17,19 +17,17 @@ export default function ProductSection({ api }: ProductSectionProps) {
   }, [api]);
 
   const handleAdd = async () => {
-    if (name.length === 0 || name.length > 100) {
-      setError("상품명은 1~100자여야 합니다");
-      return;
+    try {
+      setError("");
+      const product = await api.addProduct({ name, price: Number(price) });
+      setProducts((prev) => [...prev, product]);
+      setName("");
+      setPrice("");
+    } catch (e) {
+      if (e instanceof Error) {
+        setError(e.message);
+      }
     }
-    if (Number(price) <= 0) {
-      setError("가격은 0보다 커야 합니다");
-      return;
-    }
-    setError("");
-    const product = await api.addProduct({ name, price: Number(price) });
-    setProducts((prev) => [...prev, product]);
-    setName("");
-    setPrice("");
   };
 
   const handleDelete = async (id: number) => {
