@@ -1,23 +1,20 @@
 // src/ProductPage.tsx  — 모든 게 여기 있다
 import { useState, useEffect } from "react";
+import type { Product, ProductApi } from "./api";
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
+interface ProductSectionProps {
+  api: ProductApi;
 }
 
-export default function ProductSection() {
+export default function ProductSection({ api }: ProductSectionProps) {
   const [products, setProducts] = useState<Product[]>([]);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/products")
-      .then((res) => res.json())
-      .then(setProducts);
-  }, []);
+    api.fetchProducts().then(setProducts);
+  }, [api]);
 
   const handleAdd = async () => {
     if (name.length === 0 || name.length > 100) {
@@ -29,19 +26,14 @@ export default function ProductSection() {
       return;
     }
     setError("");
-    const res = await fetch("/products", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, price: Number(price) }),
-    });
-    const product = await res.json();
+    const product = await api.addProduct({ name, price: Number(price) });
     setProducts((prev) => [...prev, product]);
     setName("");
     setPrice("");
   };
 
   const handleDelete = async (id: number) => {
-    await fetch(`/products/${id}`, { method: "DELETE" });
+    await api.deleteProduct(id);
     setProducts((prev) => prev.filter((p) => p.id !== id));
   };
 
