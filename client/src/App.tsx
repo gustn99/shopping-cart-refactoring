@@ -1,11 +1,12 @@
+import { useMemo } from "react";
 import "./App.css";
-import ProductSection from "./ProductSection";
-import { FetchProductApi } from "./api";
-
-const api = new FetchProductApi();
+import ProductSection from "./controller/ProductSection";
+import { FetchProductApi } from "./infrastructure/api";
 
 function App() {
-  return <ProductSection api={api} />;
+  const repository = useMemo(() => new FetchProductApi(), []);
+
+  return <ProductSection repository={repository} />;
 }
 
 export default App;

@@ -6,6 +6,16 @@ export interface ProductData {
   price: number;
 }
 
+export interface ProductResponse extends ProductData {
+  id: number;
+}
+
+export interface ProductRepository {
+  fetchProducts(): Promise<ProductResponse[]>;
+  addProduct(product: ProductData): Promise<ProductResponse>;
+  deleteProduct(id: number): Promise<void>;
+}
+
 export class Product {
   private readonly _name: string;
   private readonly _price: number;
